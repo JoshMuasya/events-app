@@ -19,6 +19,7 @@ import {
 } from "recharts";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { useEffect, useState } from "react";
 
 // Mock data
 const userGrowth = [
@@ -36,6 +37,20 @@ const events = [
 ];
 
 export default function AdminDashboard() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => res.json())
+      .then((data) => {
+        setUser(data.user);
+        setLoading(false);
+      });
+  }, []);
+
+  console.log("User", user)
+  
   return (
     <div className="p-6 space-y-6 bg-linear-to-br from-primary via-accent/70 to-accent/70">
       {/* ---- Top Stats ---- */}
@@ -171,8 +186,8 @@ export default function AdminDashboard() {
       </Link>
 
       {/* ---- Attendee Management ---- */}
-      <Link 
-      href=""
+      <Link
+        href=""
       >
         <Card className="bg-secondary/10 dark:bg-card/30 backdrop-blur-md border-0 shadow-lg shadow-accent/30 mt-5">
           <CardHeader className="flex flex-row items-center justify-between">

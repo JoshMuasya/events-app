@@ -9,9 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { SignInInput, signInSchema } from "@/lib/schemas/authSchemas";
+import { useRouter } from "next/navigation";
 
 export default function SignInForm() {
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const router = useRouter();
 
   const form = useForm<SignInInput>({
     resolver: zodResolver(signInSchema),
@@ -20,8 +23,31 @@ export default function SignInForm() {
 
   const onSubmit = async (values: SignInInput) => {
     setSubmitting(true);
+    setError('')
+
+    const email = values.email
+    const password = values.password
+
+    const res = await fetch('/api/auth/login', {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await res.json();
+
+    console.log("Data", data)
+
+    if (!res.ok) {
+      setError(data.error || "Login Failed")
+      console.log("Error", data.error)
+      return;
+    }
+
+    alert("Login Successful!!!")
     setSubmitting(false);
-    
+
+    router.push("/dashboard")
   };
 
   return (
